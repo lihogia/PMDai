@@ -11,5 +11,6 @@
   "housekeeping": "T-1",
   "link-by-title": "BL-9",
   "mute-trackers": "BL-10",
-  "shell-edits": "BL-11"
+  "shell-edits": "BL-11",
+  "one-file-per-item": "BL-12"
 }

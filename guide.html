@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMDai guide: Effort, Billing and Settings</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #fff; --text: #1b1f27; --muted: #5f6673; --line: #e2e5ea;
+  --accent: #2f6fed; --accent-soft: #e8efff; --warn: #8a5a00; --warn-soft: #fff6e0; --ok: #0f7b55; --ok-soft: #e3f6ee;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1115; --panel: #171a21; --text: #e6e8ec; --muted: #9aa3b2; --line: #2a2f3a;
+    --accent: #6b9bff; --accent-soft: #1d2a47; --warn: #f0c36b; --warn-soft: #33290f; --ok: #5fd3a4; --ok-soft: #12302a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+header h1 { font-size: 28px; margin: 0 0 6px; }
+header p { color: var(--muted); margin: 0; }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 24px 0; }
+nav.toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+h2 { font-size: 21px; margin: 44px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 26px 0 6px; }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
+.note, .warn, .tip { border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+.note { background: var(--accent-soft); }
+.tip { background: var(--ok-soft); }
+.warn { background: var(--warn-soft); }
+.note b:first-child, .tip b:first-child, .warn b:first-child { margin-right: 4px; }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.flow i { color: var(--muted); font-style: normal; }
+ol.steps > li { margin-bottom: 8px; }
+.calc { font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; white-space: pre-wrap; }
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Effort, Billing and Settings</h1>
+  <p>How PMDai measures the time you spend on a project, turns it into an invoice draft, and which settings control that.</p>
+</header>
+
+<nav class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#quick-start">Set up a project in 5 minutes</a></li>
+    <li><a href="#effort">Effort: how time is measured</a></li>
+    <li><a href="#linking">Linking time to items</a></li>
+    <li><a href="#time-entries">Time entries (work outside Claude)</a></li>
+    <li><a href="#settings">Settings, field by field</a></li>
+    <li><a href="#modes">Billing modes, with examples</a></li>
+    <li><a href="#billing-tab">The Billing tab</a></li>
+    <li><a href="#recipes">Common tasks</a></li>
+    <li><a href="#limits">Known limits</a></li>
+  </ol>
+</nav>
+
+<h2 id="big-picture">1. The big picture</h2>
+<p>Every number on the Billing tab comes from two sources of time, shaped by the project's settings:</p>
+<div class="flow">
+  <span>Claude Code sessions<br><small>measured automatically</small></span><i>+</i>
+  <span>Time entries<br><small>logged by you</small></span><i>→</i>
+  <span>Effort<br><small>linked to items</small></span><i>→</i>
+  <span>Billing mode + rates<br><small>Settings tab</small></span><i>→</i>
+  <span>Invoice draft<br><small>Billing tab</small></span>
+</div>
+<p>PMDai never sends anything anywhere and never creates a real invoice: the Billing tab is a <b>draft</b> you check,
+export (CSV) or print to PDF, then send yourself.</p>
+<p>What PMDai writes in each project, and nothing else:</p>
+<table>
+  <tr><th>File</th><th>Holds</th><th>Written when</th></tr>
+  <tr><td><code>.pmdai/project.yml</code></td><td>Customer, billing mode, rates, all Settings</td><td>You press <b>Save settings</b></td></tr>
+  <tr><td><code>.pmdai/time-entries.json</code></td><td>Time you log by hand</td><td>You add or delete a time entry</td></tr>
+  <tr><td><code>.pmdai/ids.json</code></td><td>Item ID numbers (PMD-BUG-4…)</td><td>PMDai sees a new item</td></tr>
+</table>
+<p>The first two hold billing data, so PMDai adds them to the project's <code>.gitignore</code> (if it has one) before
+writing them. <code>ids.json</code> is meant to be committed.</p>
+
+<h2 id="quick-start">2. Set up a project in 5 minutes</h2>
+<ol class="steps">
+  <li>Open the project, go to <b>Settings</b>.</li>
+  <li>Fill in <b>Customer</b> and <b>Currency</b> (e.g. <code>USD</code>, <code>VND</code>).</li>
+  <li>Pick a <b>Project type</b>. PMDai marks the billing mode that usually fits it as <i>suggested</i>.</li>
+  <li>Choose a <b>Billing mode</b> and fill in the fields that appear for it (rates, milestones, retainer fee…).</li>
+  <li>Check <b>Hourly rate</b>, <b>Round each session up to</b> and <b>Idle threshold</b>.</li>
+  <li>If the project has been delivered, set <b>Delivered on</b> and <b>Bug warranty</b>, so early bug fixes are free.</li>
+  <li>Choose how to handle <b>AI token cost</b>, then press <b>Save settings</b>.</li>
+  <li>Open <b>Billing</b>, pick the period (This month / Last month / any dates) and read the draft and its warnings.</li>
+</ol>
+<div class="tip"><b>Tip</b> Start each piece of work in Claude with the item's ID in the prompt
+(e.g. <i>"start PMD-BL-9"</i>). That's what makes per-item effort, and per-item billing, reliable.</div>
+
+<h2 id="effort">3. Effort: how time is measured</h2>
+<h3>Active time, not wall time</h3>
+<p>A Claude Code session can stay open for hours while you're away. PMDai only counts <b>active time</b>: the gaps
+between messages that are shorter than the <b>Idle threshold</b> (Settings, default 10 minutes), plus 1 minute for
+each burst of work. Longer gaps are breaks and count for nothing.</p>
+<div class="calc">Idle threshold 10 min. Messages at 10:00, 10:04, 10:08, 10:40, 10:45
+  gaps   4 + 4      (counted)     32 (a break: not counted)     5 (counted)
+  bursts 2          (10:00–10:08 and 10:40–10:45)
+  active = 4 + 4 + 5 + 2 = 15 min      wall time = 45 min</div>
+<p>A lower idle threshold gives stricter (smaller) numbers; a higher one counts more thinking time between prompts.
+Change it in Settings; it applies to all past sessions of the project immediately.</p>
+
+<h3>The Effort tab</h3>
+<table>
+  <tr><th>Part</th><th>Shows</th></tr>
+  <tr><td>7 / 30 / 90 days</td><td>The period for everything below.</td></tr>
+  <tr><td>Effort</td><td>Active Claude time + your time entries in the period.</td></tr>
+  <tr><td>Claude sessions</td><td>How many sessions ran in this project.</td></tr>
+  <tr><td>Linked %</td><td>Share of Claude time linked to an item or workstream. Unlinked time is still effort, but
+    some billing modes can't bill it (see <a href="#modes">modes</a>).</td></tr>
+  <tr><td>AI cost</td><td>Tokens × the prices in <code>pmdai.config.json</code>.</td></tr>
+  <tr><td>Chart</td><td>Effort per day: Claude sessions and manual entries.</td></tr>
+  <tr><td>Session table</td><td>Each session: active vs wall time, turns, tokens, cost, the item it's linked to, and
+    its first prompt (so you can tell what it was).</td></tr>
+</table>
+
+<h3>AI cost</h3>
+<p>Each session's tokens (input, output, cache writes and reads, per model family) are priced with the
+<code>pricing</code> table in <code>pmdai.config.json</code>, in USD per million tokens.</p>
+<div class="warn"><b>Check the prices.</b> The shipped values are placeholders. On a Claude subscription you don't pay
+per token, so the number is a notional cost: useful to compare projects, or to pass on to a customer if you agreed to.</div>
+
+<h2 id="linking">4. Linking time to items</h2>
+<p>A session is linked to the item it talks about most. PMDai recognises an item when the session (your prompts,
+Claude's replies, commit messages, files it opened) names:</p>
+<ul>
+  <li>its <b>ID</b>: <code>PMD-BL-9</code>, <code>EMC-E5-6</code>, <code>BAO-SEO-36</code> (the surest way);</li>
+  <li>its <b>spec file</b> or story key: <code>spec-5-4-….md</code>, <code>5-4-bounce-…</code>;</li>
+  <li>its <b>title</b>, e.g. <i>"start room page improvements item 2"</i>. Only titles of 2+ words that no other item
+    shares count, and a reply from Claude that lists several items links none of them.</li>
+</ul>
+<p>A session that names none is linked to a <b>workstream</b> instead when it touched that folder (e.g.
+<code>seo-audit/</code>), or stays <b>unlinked</b>. The item's <i>Effort</i> and <i>AI cost</i> columns (Items tab,
+item dialog) add up its linked sessions and time entries.</p>
+<div class="tip"><b>Tip</b> The optional Claude Code hook (see the README) lists open item IDs at the start of every
+session and reminds Claude to name the item it works on.</div>
+
+<h2 id="time-entries">5. Time entries (work outside Claude)</h2>
+<p>Meetings, manual testing, calls with the customer: log them on the <b>Time entries</b> tab.</p>
+<table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td>Date, Hours</td><td>When and how long (in steps of 0.25 h).</td></tr>
+  <tr><td>Type</td><td>Task, story, bug, change request, support, meeting, test, SEO, security. In <b>Hybrid</b> mode the
+    type decides whether the entry is billed hourly.</td></tr>
+  <tr><td>Workstream / Item</td><td>Optional. Linking to an item adds the time to that item's effort, and a bug item
+    under warranty makes the entry free.</td></tr>
+  <tr><td>Note</td><td>Becomes the invoice line text when the entry isn't linked to an item.</td></tr>
+  <tr><td>Billable</td><td>Untick for internal time: it still shows as effort, never on the invoice.</td></tr>
+</table>
+
+<h2 id="settings">6. Settings, field by field</h2>
+<p>Settings are per project and saved to <code>.pmdai/project.yml</code> when you press <b>Save settings</b>.
+<b>Reset</b> drops unsaved changes. Defaults for new projects (rate, rounding, idle threshold, currency) come from
+<code>defaults</code> in <code>pmdai.config.json</code>.</p>
+
+<h3>Project</h3>
+<table>
+  <tr><th>Field</th><th>What it does</th></tr>
+  <tr><td>Display name</td><td>Name shown in PMDai and on the invoice draft.</td></tr>
+  <tr><td>Item ID prefix</td><td>The start of every item ID (<code>PMD</code> in <code>PMD-BUG-4</code>). Empty = derived
+    from the folder name. Changing it renames every ID; the numbers stay.</td></tr>
+  <tr><td>Customer</td><td>Who gets the invoice; shown at the top of the draft.</td></tr>
+  <tr><td>Currency</td><td>3-letter code used to format all amounts. PMDai doesn't convert: rates are in this currency.</td></tr>
+  <tr><td>Project type</td><td>Only suggests a billing mode:
+    new build → milestone, feature work → per story, maintenance → retainer, discovery and bug fixing → time &amp; materials.</td></tr>
+</table>
+
+<h3>Billing mode</h3>
+<p>Pick one of five; each shows its own extra fields. Details and examples in <a href="#modes">section 7</a>.</p>
+
+<h3>Time tracking</h3>
+<table>
+  <tr><th>Field</th><th>What it does</th></tr>
+  <tr><td>Hourly rate</td><td>Price per hour for all hourly billing (and the overage rate's fallback).</td></tr>
+  <tr><td>Round each session up to (min)</td><td>Each session and each time entry is rounded <b>up</b>, separately, to this
+    many minutes before it's added up. 0 = no rounding. With 15: a 4-minute session bills 15 min, a 22-minute one 30 min.</td></tr>
+  <tr><td>Idle threshold (min)</td><td>Gaps between messages longer than this are breaks (see <a href="#effort">Effort</a>).</td></tr>
+  <tr><td>Effective from</td><td>Saved, but <b>not used yet</b> (see <a href="#limits">limits</a>). Use the period on the Billing tab instead.</td></tr>
+  <tr><td>Hour cap <small>(T&amp;M only)</small></td><td>Not-to-exceed hours per invoice period. Above it, the draft adds a
+    negative "cap adjustment" line and a warning. Empty = no cap.</td></tr>
+  <tr><td>Bill unlinked Claude time <small>(T&amp;M only)</small></td><td>On: sessions linked to nothing are billed as
+    "General development (unattributed)". Off: only linked sessions and time entries are billed.</td></tr>
+</table>
+
+<h3>Per-story pricing <small>(Fixed per story and Hybrid)</small></h3>
+<table>
+  <tr><th>Field</th><th>What it does</th></tr>
+  <tr><td>Unit</td><td>Story points or estimated hours: only changes the unit label on the invoice.</td></tr>
+  <tr><td>Rate per unit</td><td>Price of one point (or one estimated hour).</td></tr>
+  <tr><td>Default estimate</td><td>Used for a done item with no <code>estimate:</code> in its frontmatter. Leave empty to
+    get a warning instead, so nothing is billed at a guessed size.</td></tr>
+</table>
+<p>Estimates are read from an item's frontmatter: <code>estimate:</code>, <code>points:</code> or <code>story_points:</code>.</p>
+
+<h3>Hybrid split <small>(Hybrid only)</small></h3>
+<p>Two lists of item types: <b>Fixed price</b> types are billed like per-story (done items × estimate × rate);
+<b>Hourly</b> types are billed by tracked time × hourly rate. Default: stories fixed; bugs, change requests, support and
+workstream time hourly.</p>
+
+<h3>Milestones <small>(Milestone only)</small></h3>
+<p>One row per milestone: name, the BMad <b>epic</b> it's tied to, the <b>amount</b>, and <b>Invoiced</b>.
+<b>Create one per epic</b> fills the table from the project's epics. Tick <b>Invoiced</b> once you've billed a
+milestone, so it never appears again.</p>
+
+<h3>Retainer <small>(Retainer only)</small></h3>
+<table>
+  <tr><th>Field</th><th>What it does</th></tr>
+  <tr><td>Monthly fee</td><td>Billed once for every calendar month the period touches.</td></tr>
+  <tr><td>Included hours / month</td><td>Hours covered by the fee.</td></tr>
+  <tr><td>Overage rate</td><td>Price per hour above the included hours (empty = the hourly rate).</td></tr>
+  <tr><td>Roll over unused hours</td><td>Saved, but <b>not applied yet</b>: the draft warns you instead.</td></tr>
+</table>
+
+<h3>Bugs &amp; AI cost</h3>
+<table>
+  <tr><th>Field</th><th>What it does</th></tr>
+  <tr><td>Delivered on</td><td>Start of the warranty window.</td></tr>
+  <tr><td>Bug warranty (days)</td><td>Bugs <b>created</b> within this many days after <i>Delivered on</i> are fixed for
+    free. A bug with <code>warranty: true</code> in its frontmatter is always free. Warranty time shows on the invoice as
+    "Warranty bug fixes (x h, no charge)", so the customer sees the work.</td></tr>
+  <tr><td>AI token cost</td><td><b>Absorb</b>: not on the invoice (your cost). <b>Pass through</b>: one line at cost.
+    <b>Markup</b>: one line at cost + <i>Markup %</i>.</td></tr>
+</table>
+
+<h2 id="modes">7. Billing modes, with examples</h2>
+<table>
+  <tr><th>Mode</th><th>Bills</th><th>Fits</th></tr>
+  <tr><td>Time &amp; materials</td><td>Tracked hours × hourly rate (rounded, optional cap)</td><td>Maintenance, discovery, unclear scope</td></tr>
+  <tr><td>Fixed per story</td><td>Done stories × estimate × rate</td><td>Feature work on an existing app</td></tr>
+  <tr><td>Milestone</td><td>A fixed amount when an epic is done</td><td>New build with an agreed PRD</td></tr>
+  <tr><td>Retainer</td><td>Monthly fee + hours above the included ones</td><td>Ongoing support</td></tr>
+  <tr><td>Hybrid</td><td>Fixed for agreed scope, hourly for bugs and changes</td><td>New build with change requests</td></tr>
+</table>
+
+<h3>Time &amp; materials</h3>
+<p>All billable time in the period, grouped into one line per item (or per workstream, or per time-entry note).</p>
+<div class="calc">Rate 40, rounding 15 min. Sessions on PMD-BL-9 this month: 22, 4 and 50 min
+  rounded: 30 + 15 + 60 = 105 min = 1.75 h  →  "Link Claude sessions to items…"  1.75 h × 40 = 70.00</div>
+
+<h3>Fixed per story</h3>
+<p>Every story, task or backlog item that became <b>done within the period</b> bills its estimate × rate per unit.
+Time doesn't matter. Bug work outside warranty is <b>not</b> billed here; the draft warns you and suggests Hybrid.</p>
+<div class="calc">Rate per point 100. Done this month: story 2.3 (estimate 5), story 2.4 (no estimate, default 3)
+  5 × 100 + 3 × 100 = 800.00</div>
+
+<h3>Milestone</h3>
+<p>A milestone becomes billable when its epic is done (all its stories done), it isn't ticked <i>Invoiced</i>, and the
+epic finished within the period. The Billing tab lists every milestone with its progress (e.g. 4/6 stories) and state:
+<i>in progress</i>, <i>bill now</i>, <i>done</i> or <i>invoiced</i>.</p>
+
+<h3>Retainer</h3>
+<div class="calc">Fee 1,000/month, 10 h included, overage 50. November: 13.5 h tracked (after rounding)
+  Monthly retainer (2026-11)          1,000.00
+  Overage: 13.5 h used, 10 h included  3.5 h × 50 = 175.00      total 1,175.00</div>
+
+<h3>Hybrid</h3>
+<p>Fixed-price types bill like per-story; hourly types bill like T&amp;M. Claude time that isn't linked to any item has
+no type, so it isn't billed; the draft tells you how many hours, so you can link them (name the item next time) or
+log a time entry.</p>
+
+<h2 id="billing-tab">8. The Billing tab</h2>
+<table>
+  <tr><th>Part</th><th>What it's for</th></tr>
+  <tr><td>From / To, Last month, This month</td><td>The invoice period. Sessions count by their start date; per-story
+    items by the date they were done.</td></tr>
+  <tr><td>Invoice draft</td><td>Customer, period, mode, one line per billed thing, subtotal. Warranty lines show at 0.</td></tr>
+  <tr><td>Export CSV</td><td>The same lines as a CSV, for your accounting tool or spreadsheet.</td></tr>
+  <tr><td>Print / PDF</td><td>Prints the draft; choose "Save as PDF" in the print dialog. The internal view isn't printed.</td></tr>
+  <tr><td>Milestones</td><td>(Milestone mode) every milestone's progress and whether to bill it now.</td></tr>
+  <tr><td>Internal view</td><td>Only for you: actual hours (Claude + manual), AI cost, and the <b>effective rate per hour</b>
+    = (subtotal − AI cost you absorb) ÷ actual hours. Compare it with your hourly rate to see whether fixed-price work paid off.</td></tr>
+  <tr><td>Warnings</td><td>Read them every time: missing estimates, cap reached, unbilled bug or unlinked hours, no milestones.</td></tr>
+</table>
+
+<h2 id="recipes">9. Common tasks</h2>
+<div class="card"><b>Bill a customer at the end of the month</b>
+  <ol><li>Billing → <b>Last month</b>.</li><li>Read the warnings; fix what they point at (estimates, links, time entries).</li>
+  <li><b>Print / PDF</b> or <b>Export CSV</b>, and send it from your own tool.</li>
+  <li>Milestone mode: tick <b>Invoiced</b> for what you billed, then Save settings.</li></ol></div>
+<div class="card"><b>Record a meeting with the customer</b>
+  <ol><li>Time entries → Type <i>Meeting</i>, hours, a note like "Sprint review".</li><li>Billable on (or off if it's on you).</li></ol></div>
+<div class="card"><b>Stop billing early bug fixes after delivery</b>
+  <ol><li>Settings → <b>Delivered on</b> = the delivery date, <b>Bug warranty</b> = e.g. 30 days.</li>
+  <li>For a single bug: add <code>warranty: true</code> to its frontmatter.</li></ol></div>
+<div class="card"><b>Too much unlinked time</b>
+  <ol><li>Effort tab: look at the first prompts of unlinked sessions to see what they were.</li>
+  <li>From now on, name the item ID in the prompt. For past work, log a time entry on the item and don't bill the
+  unlinked time (T&amp;M: turn off <i>Bill unlinked Claude time</i>).</li></ol></div>
+<div class="card"><b>Check whether a fixed-price project paid off</b>
+  <ol><li>Billing → a period covering the whole project.</li><li>Internal view → compare <b>effective rate per hour</b> with your hourly rate.</li></ol></div>
+
+<h2 id="limits">10. Known limits</h2>
+<ul>
+  <li><b>Effective from</b> is saved but not used: set the period on the Billing tab to start from that date.</li>
+  <li><b>Retainer rollover</b> isn't applied; the draft warns you. Adjust manually if you agreed to roll hours over.</li>
+  <li><b>Rounding is per session</b>, so many tiny sessions add up fast (ten 2-minute sessions at 15-minute rounding bill 2.5 h).
+    Use 0 or 5 minutes if you work in short bursts.</li>
+  <li><b>AI prices are placeholders</b> until you edit <code>pricing</code> in <code>pmdai.config.json</code>.</li>
+  <li><b>No real invoices:</b> no numbering, taxes or sending. The draft is the input for your invoicing tool.</li>
+  <li><b>Changing settings changes past drafts</b> (rates, rounding, idle threshold apply to all periods). Export the
+    CSV of anything you've billed if you need a record.</li>
+</ul>
+
+<footer>PMDai · this guide describes the Effort, Time entries, Billing and Settings tabs as of November 2026.</footer>
+</div>
+</body>
+</html>
